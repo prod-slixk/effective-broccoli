@@ -1,0 +1,1170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Book an Appointment — Slixk Corporation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    /* ─────────────────────────────────────────────────
+       DESIGN TOKENS  (Slixk brand + UI/UX Pro Max spec)
+    ───────────────────────────────────────────────── */
+    :root {
+      --black:        #0A0A0A;   /* never pure #000 — Impeccable rule */
+      --white:        #FFFFFF;
+      --blue:         #1575FF;
+      --blue-hover:   #1a82ff;
+      --blue-dim:     rgba(21,117,255,0.08);
+      --blue-ring:    rgba(21,117,255,0.20);
+      --orange:       #FF5533;
+      --orange-dim:   rgba(255,85,51,0.10);
+      --off-white:    #F5F5F5;
+      --muted:        #5A5A5A;
+      --muted-mid:    #3A3A3A;
+      --border:       rgba(255,255,255,0.07);
+      --border-hover: rgba(255,255,255,0.13);
+      --surface:      rgba(255,255,255,0.03);
+      --surface-focus:rgba(21,117,255,0.055);
+      /* Easing — Impeccable: no bounce, use standard curves */
+      --ease-out:     cubic-bezier(0.0, 0.0, 0.2, 1);
+      --ease-in-out:  cubic-bezier(0.4, 0.0, 0.2, 1);
+      --ease-spring:  cubic-bezier(0.34, 1.1, 0.64, 1); /* gentle spring, NOT bounce */
+      /* Durations — UI/UX Pro Max: 150–300ms */
+      --dur-fast:     150ms;
+      --dur:          220ms;
+      --dur-slow:     380ms;
+      /* Radii */
+      --r-sm:  8px;
+      --r:     12px;
+      --r-lg:  20px;
+    }
+
+    /* ─────────────────────────────────────────────────
+       RESET
+    ───────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; }
+
+    /* ─────────────────────────────────────────────────
+       BODY + AMBIENT BACKGROUND
+       (21st.dev: shader-tier ambient effects without deps)
+    ───────────────────────────────────────────────── */
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--black);
+      color: var(--off-white);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 60px 20px max(40px, env(safe-area-inset-bottom));
+      padding-top: max(60px, env(safe-area-inset-top));
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Fine grid */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(21,117,255,0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(21,117,255,0.035) 1px, transparent 1px);
+      background-size: 56px 56px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Ambient orb (top-center) */
+    .orb-top {
+      position: fixed;
+      top: -280px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 800px;
+      height: 800px;
+      background: radial-gradient(ellipse at center,
+        rgba(21,117,255,0.13) 0%,
+        rgba(21,117,255,0.04) 40%,
+        transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+      animation: orbFloat 8s var(--ease-in-out) infinite alternate;
+    }
+
+    /* Secondary ambient (bottom-right) — orange micro-accent */
+    .orb-bottom {
+      position: fixed;
+      bottom: -200px;
+      right: -100px;
+      width: 500px;
+      height: 500px;
+      background: radial-gradient(ellipse at center,
+        rgba(255,85,51,0.06) 0%,
+        transparent 65%);
+      pointer-events: none;
+      z-index: 0;
+      animation: orbFloat 11s var(--ease-in-out) infinite alternate-reverse;
+    }
+
+    @keyframes orbFloat {
+      from { transform: translateX(-50%) translateY(0px); }
+      to   { transform: translateX(-50%) translateY(20px); }
+    }
+    .orb-bottom { animation-name: orbFloat2; }
+    @keyframes orbFloat2 {
+      from { transform: scale(1)   rotate(0deg); }
+      to   { transform: scale(1.1) rotate(5deg); }
+    }
+
+
+    /* ─────────────────────────────────────────────────
+       CARD
+       (Huashu-Design: spatial hierarchy + breathing room)
+    ───────────────────────────────────────────────── */
+    .card {
+      width: 100%;
+      max-width: 560px;
+      background: rgba(14, 14, 16, 0.85);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      padding: 52px 48px 48px;
+      position: relative;
+      z-index: 1;
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      opacity: 0;
+      transform: translateY(16px);
+      animation: fadeUp var(--dur-slow) var(--ease-out) 0.15s forwards;
+      /* 21st.dev: subtle top-edge highlight */
+      box-shadow:
+        0 0 0 1px rgba(255,255,255,0.04) inset,
+        0 1px 0 rgba(255,255,255,0.07) inset,
+        0 32px 80px rgba(0,0,0,0.6),
+        0 8px 24px rgba(0,0,0,0.3);
+    }
+
+    /* Gradient border shimmer — 21st.dev tier */
+    .card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: var(--r-lg);
+      padding: 1px;
+      background: linear-gradient(
+        135deg,
+        rgba(21,117,255,0.40) 0%,
+        rgba(21,117,255,0.12) 30%,
+        transparent 60%,
+        rgba(255,85,51,0.06) 100%
+      );
+      -webkit-mask:
+        linear-gradient(#fff 0 0) content-box,
+        linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+
+    /* ─────────────────────────────────────────────────
+       CARD HEADER
+       (Huashu-Design: type hierarchy, declarative voice)
+    ───────────────────────────────────────────────── */
+    .card-header {
+      margin-bottom: 40px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.20em;
+      color: var(--blue);
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+
+    .eyebrow-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--blue);
+      animation: pulse 2.5s ease infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50%       { opacity: 0.5; transform: scale(0.8); }
+    }
+
+    .card-title {
+      font-size: 30px;
+      font-weight: 800;
+      color: var(--white);
+      line-height: 1.15;
+      letter-spacing: -0.7px;
+      margin-bottom: 12px;
+    }
+
+    .card-subtitle {
+      font-size: 14px;
+      font-weight: 400;
+      color: var(--muted);
+      line-height: 1.65;
+      max-width: 420px;
+    }
+
+    /* ─────────────────────────────────────────────────
+       FORM STRUCTURE
+    ───────────────────────────────────────────────── */
+    .form {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    /* ─────────────────────────────────────────────────
+       FIELDS
+       (UI/UX Pro Max: 48px touch targets, ARIA, no emoji)
+    ───────────────────────────────────────────────── */
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      /* Staggered entrance via inline style --i variable */
+      opacity: 0;
+      transform: translateY(10px);
+      animation: fieldIn var(--dur-slow) var(--ease-out) var(--field-delay, 0.2s) forwards;
+    }
+
+    @keyframes fieldIn {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .field label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.09em;
+      color: rgba(245,245,245,0.55);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+      transition: color var(--dur) var(--ease-in-out);
+    }
+
+    .field:focus-within label {
+      color: var(--blue);
+    }
+
+    .input-wrap {
+      position: relative;
+    }
+
+    /* Optional left icon slot */
+    .input-wrap .field-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 16px;
+      height: 16px;
+      color: var(--muted);
+      pointer-events: none;
+      transition: color var(--dur) var(--ease-in-out);
+      flex-shrink: 0;
+    }
+
+    .field:focus-within .field-icon { color: var(--blue); }
+
+    .field input,
+    .field textarea {
+      width: 100%;
+      /* UI/UX Pro Max: ≥48px touch targets */
+      min-height: 48px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      /* Impeccable: no cramped padding */
+      padding: 0 14px 0 42px;
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 14px;
+      font-weight: 400;
+      color: var(--off-white);
+      outline: none;
+      /* Impeccable: 150–300ms, no bounce */
+      transition:
+        border-color var(--dur) var(--ease-in-out),
+        background   var(--dur) var(--ease-in-out),
+        box-shadow   var(--dur) var(--ease-in-out);
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    /* No-icon fields */
+    .field input.no-icon,
+    .field textarea.no-icon {
+      padding-left: 14px;
+    }
+
+    .field input::placeholder,
+    .field textarea::placeholder {
+      color: var(--muted);
+      font-weight: 400;
+    }
+
+    /* Hover — 21st.dev: subtle border lift */
+    .field input:hover,
+    .field textarea:hover {
+      border-color: var(--border-hover);
+      background: rgba(255,255,255,0.04);
+    }
+
+    /* Focus — UI/UX Pro Max: visible, accessible ring */
+    .field input:focus,
+    .field textarea:focus {
+      border-color: var(--blue);
+      background: var(--surface-focus);
+      box-shadow: 0 0 0 3px var(--blue-ring);
+    }
+
+    /* Date / time picker icon fix */
+    .field input[type="date"]::-webkit-calendar-picker-indicator,
+    .field input[type="time"]::-webkit-calendar-picker-indicator {
+      filter: invert(1) brightness(0.45);
+      cursor: pointer;
+      padding: 0;
+    }
+
+    /* Textarea */
+    .field textarea {
+      padding-top: 14px;
+      padding-bottom: 14px;
+      min-height: 116px;
+      resize: vertical;
+      line-height: 1.65;
+    }
+
+    /* Phone prefix wrapper */
+    .phone-wrap {
+      display: flex;
+      align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      overflow: hidden;
+      transition:
+        border-color var(--dur) var(--ease-in-out),
+        background   var(--dur) var(--ease-in-out),
+        box-shadow   var(--dur) var(--ease-in-out);
+    }
+
+    .phone-wrap:hover { border-color: var(--border-hover); background: rgba(255,255,255,0.04); }
+    .phone-wrap:focus-within {
+      border-color: var(--blue);
+      background: var(--surface-focus);
+      box-shadow: 0 0 0 3px var(--blue-ring);
+    }
+
+    .phone-prefix {
+      padding: 0 12px 0 14px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--muted);
+      white-space: nowrap;
+      border-right: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      height: 48px;
+      gap: 6px;
+      user-select: none;
+      flex-shrink: 0;
+      transition: color var(--dur) var(--ease-in-out), border-color var(--dur) var(--ease-in-out);
+    }
+
+    .phone-wrap:focus-within .phone-prefix {
+      color: rgba(245,245,245,0.7);
+      border-right-color: rgba(21,117,255,0.25);
+    }
+
+    .phone-flag {
+      font-size: 16px;
+      line-height: 1;
+    }
+
+    .phone-wrap input {
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      padding-left: 12px;
+      min-height: 48px;
+      flex: 1;
+      box-shadow: none !important;
+    }
+
+    .phone-wrap input:hover { background: transparent; }
+    .phone-wrap input:focus {
+      background: transparent;
+      border-color: transparent;
+      box-shadow: none;
+    }
+
+    /* ─────────────────────────────────────────────────
+       VALIDATION
+       (UI/UX Pro Max: always show error + icon)
+    ───────────────────────────────────────────────── */
+    .field-msg {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--orange);
+      margin-top: 6px;
+      opacity: 0;
+      transform: translateY(-4px);
+      transition:
+        opacity var(--dur-fast) var(--ease-out),
+        transform var(--dur-fast) var(--ease-out);
+      pointer-events: none;
+    }
+
+    .field-msg svg { flex-shrink: 0; }
+
+    .field.has-error .field-msg {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .field.has-error input,
+    .field.has-error .phone-wrap,
+    .field.has-error textarea {
+      border-color: var(--orange);
+      box-shadow: 0 0 0 3px var(--orange-dim);
+    }
+
+    .field.has-error label { color: var(--orange); }
+
+    /* ─────────────────────────────────────────────────
+       SECTION DIVIDER
+    ───────────────────────────────────────────────── */
+    .section-sep {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 4px 0;
+    }
+
+    .section-sep span {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--muted-mid);
+      white-space: nowrap;
+    }
+
+    .section-sep::before,
+    .section-sep::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* ─────────────────────────────────────────────────
+       SUBMIT BUTTON
+       (21st.dev: arrow micro-anim; Huashu-Design: loading state)
+    ───────────────────────────────────────────────── */
+    .btn-submit {
+      width: 100%;
+      min-height: 52px;
+      padding: 0 24px;
+      background: var(--blue);
+      color: #fff;
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      border: none;
+      border-radius: var(--r);
+      cursor: pointer; /* UI/UX Pro Max rule */
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      position: relative;
+      overflow: hidden;
+      transition:
+        background  var(--dur)  var(--ease-in-out),
+        transform   var(--dur-fast) var(--ease-out),
+        box-shadow  var(--dur)  var(--ease-in-out);
+      /* Inner highlight */
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.18),
+        0 4px 16px rgba(21,117,255,0.30);
+    }
+
+    .btn-submit .btn-label { transition: opacity var(--dur-fast) var(--ease-out); }
+
+    /* Arrow icon */
+    .btn-arrow {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      transition: transform var(--dur) var(--ease-spring);
+    }
+
+    .btn-submit:hover:not(:disabled) {
+      background: var(--blue-hover);
+      transform: translateY(-1px);
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.18),
+        0 8px 28px rgba(21,117,255,0.42);
+    }
+
+    .btn-submit:hover:not(:disabled) .btn-arrow {
+      transform: translateX(4px);
+    }
+
+    .btn-submit:active:not(:disabled) {
+      transform: translateY(0);
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.12),
+        0 2px 8px rgba(21,117,255,0.20);
+    }
+
+    .btn-submit:disabled {
+      cursor: not-allowed;
+      opacity: 0.7;
+    }
+
+    /* Loading state — Huashu-Design: show system state */
+    .btn-submit.loading .btn-label { opacity: 0; }
+    .btn-submit.loading .btn-arrow { opacity: 0; }
+
+    .btn-spinner {
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      opacity: 0;
+      animation: spin 0.7s linear infinite;
+      transition: opacity var(--dur-fast) var(--ease-out);
+    }
+
+    .btn-submit.loading .btn-spinner { opacity: 1; }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* ─────────────────────────────────────────────────
+       FOOTER NOTE
+    ───────────────────────────────────────────────── */
+    .form-note {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+      text-align: center;
+    }
+
+    .form-note svg { flex-shrink: 0; color: var(--muted); }
+
+    /* ─────────────────────────────────────────────────
+       SUCCESS SCREEN
+       (Huashu-Design: animated state reveal)
+    ───────────────────────────────────────────────── */
+    .success-screen {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 22px;
+      padding: 12px 0;
+    }
+
+    .success-screen.visible { display: flex; }
+
+    .check-ring {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(21,117,255,0.25);
+      background: rgba(21,117,255,0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: ringIn var(--dur-slow) var(--ease-spring) forwards;
+    }
+
+    @keyframes ringIn {
+      from { transform: scale(0.7); opacity: 0; }
+      to   { transform: scale(1);   opacity: 1; }
+    }
+
+    /* Animated SVG checkmark — Huashu-Design motion principle */
+    .check-svg {
+      width: 30px;
+      height: 30px;
+      overflow: visible;
+    }
+
+    .check-path {
+      fill: none;
+      stroke: var(--blue);
+      stroke-width: 2.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 40;
+      stroke-dashoffset: 40;
+      animation: drawCheck 0.55s var(--ease-out) 0.3s forwards;
+    }
+
+    @keyframes drawCheck {
+      to { stroke-dashoffset: 0; }
+    }
+
+    .success-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(21,117,255,0.08);
+      border: 1px solid rgba(21,117,255,0.20);
+      border-radius: 100px;
+      padding: 6px 16px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.10em;
+      text-transform: uppercase;
+      color: var(--blue);
+    }
+
+    .badge-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--blue);
+      animation: pulse 2s ease infinite;
+    }
+
+    .success-title {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--white);
+      letter-spacing: -0.5px;
+      line-height: 1.2;
+    }
+
+    .success-body {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.7;
+      max-width: 360px;
+    }
+
+    .success-meta {
+      display: flex;
+      gap: 20px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .success-meta-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .success-meta-item svg { color: var(--blue); }
+
+    /* ─────────────────────────────────────────────────
+       KEYFRAMES
+    ───────────────────────────────────────────────── */
+    @keyframes fadeUp { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+
+    /* ─────────────────────────────────────────────────
+       RESPONSIVE
+       (UI/UX Pro Max: safe areas, touch targets, mobile layout)
+    ───────────────────────────────────────────────── */
+    @media (max-width: 540px) {
+      .card { padding: 36px 24px 32px; border-radius: var(--r); }
+      .form-row { grid-template-columns: 1fr; }
+      .card-title { font-size: 24px; }
+      .success-meta { flex-direction: column; gap: 10px; }
+    }
+
+    @media (max-width: 360px) {
+      .card { padding: 28px 18px 24px; }
+    }
+
+    /* ─────────────────────────────────────────────────
+       SCROLLBAR — Slixk site pattern
+    ───────────────────────────────────────────────── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.2); }
+
+    /* ─────────────────────────────────────────────────
+       FOCUS VISIBLE — UI/UX Pro Max: always show focus ring
+    ───────────────────────────────────────────────── */
+    :focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+    input:focus-visible, textarea:focus-visible, button:focus-visible { outline: none; }
+  </style>
+</head>
+<body>
+
+  <!-- Ambient background orbs -->
+  <div class="orb-top" aria-hidden="true"></div>
+  <div class="orb-bottom" aria-hidden="true"></div>
+
+  <!-- ── Card ── -->
+  <main class="card" role="main">
+
+    <!-- Header -->
+    <header class="card-header">
+      <div class="eyebrow" aria-hidden="true">
+        <span class="eyebrow-dot"></span>
+        Book a Session
+      </div>
+      <h1 class="card-title">Schedule an Appointment.</h1>
+      <p class="card-subtitle">
+        Submit your details and it goes straight to Jay. You'll hear back within 24 hours — usually much sooner.
+      </p>
+    </header>
+
+    <!-- ── Form ── -->
+    <form
+      class="form"
+      id="appointmentForm"
+      novalidate
+      aria-label="Appointment scheduling form"
+    >
+
+      <!-- Name + Email -->
+      <div class="form-row">
+
+        <div class="field" style="--field-delay: 0.22s" id="field-name">
+          <label for="name">Full Name</label>
+          <div class="input-wrap">
+            <!-- Person icon -->
+            <svg class="field-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <circle cx="10" cy="7" r="3.5"/>
+              <path d="M3 17c0-3.314 3.134-6 7-6s7 2.686 7 6" stroke-linecap="round"/>
+            </svg>
+            <input
+              type="text"
+              id="name"
+              name="name"
+              placeholder="Your full name"
+              autocomplete="name"
+              aria-required="true"
+              aria-describedby="error-name"
+            />
+          </div>
+          <span class="field-msg" id="error-name" role="alert" aria-live="polite">
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <circle cx="6" cy="6" r="5"/><line x1="6" y1="4" x2="6" y2="6.5"/><circle cx="6" cy="8.5" r=".5" fill="currentColor" stroke="none"/>
+            </svg>
+            Name is required.
+          </span>
+        </div>
+
+        <div class="field" style="--field-delay: 0.28s" id="field-email">
+          <label for="email">Email Address</label>
+          <div class="input-wrap">
+            <!-- Mail icon -->
+            <svg class="field-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <rect x="2" y="5" width="16" height="11" rx="2"/>
+              <path d="M2 7l8 5 8-5" stroke-linecap="round"/>
+            </svg>
+            <input
+              type="email"
+              id="email"
+              name="email"
+              placeholder="you@example.com"
+              autocomplete="email"
+              aria-required="true"
+              aria-describedby="error-email"
+            />
+          </div>
+          <span class="field-msg" id="error-email" role="alert" aria-live="polite">
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <circle cx="6" cy="6" r="5"/><line x1="6" y1="4" x2="6" y2="6.5"/><circle cx="6" cy="8.5" r=".5" fill="currentColor" stroke="none"/>
+            </svg>
+            Enter a valid email address.
+          </span>
+        </div>
+
+      </div>
+
+      <!-- Phone -->
+      <div class="field" style="--field-delay: 0.34s" id="field-phone">
+        <label for="phone">Phone Number</label>
+        <div class="phone-wrap">
+          <div class="phone-prefix" aria-hidden="true">
+            <span class="phone-flag">🇺🇸</span>
+            +1
+          </div>
+          <input
+            type="tel"
+            id="phone"
+            name="phone"
+            placeholder="(555) 000-0000"
+            autocomplete="tel-national"
+            aria-required="true"
+            aria-describedby="error-phone"
+          />
+        </div>
+        <span class="field-msg" id="error-phone" role="alert" aria-live="polite">
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <circle cx="6" cy="6" r="5"/><line x1="6" y1="4" x2="6" y2="6.5"/><circle cx="6" cy="8.5" r=".5" fill="currentColor" stroke="none"/>
+          </svg>
+          Phone number is required.
+        </span>
+      </div>
+
+      <!-- Date + Time -->
+      <div class="form-row">
+
+        <div class="field" style="--field-delay: 0.40s" id="field-date">
+          <label for="appt-date">Preferred Date</label>
+          <div class="input-wrap">
+            <!-- Calendar icon -->
+            <svg class="field-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <rect x="3" y="4" width="14" height="13" rx="2"/>
+              <line x1="3" y1="8" x2="17" y2="8"/>
+              <line x1="7" y1="2" x2="7" y2="6" stroke-linecap="round"/>
+              <line x1="13" y1="2" x2="13" y2="6" stroke-linecap="round"/>
+            </svg>
+            <input
+              type="date"
+              id="appt-date"
+              name="appt-date"
+              aria-required="true"
+              aria-describedby="error-date"
+            />
+          </div>
+          <span class="field-msg" id="error-date" role="alert" aria-live="polite">
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <circle cx="6" cy="6" r="5"/><line x1="6" y1="4" x2="6" y2="6.5"/><circle cx="6" cy="8.5" r=".5" fill="currentColor" stroke="none"/>
+            </svg>
+            Please select a date.
+          </span>
+        </div>
+
+        <div class="field" style="--field-delay: 0.46s" id="field-time">
+          <label for="appt-time">Preferred Time</label>
+          <div class="input-wrap">
+            <!-- Clock icon -->
+            <svg class="field-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <circle cx="10" cy="10" r="7.5"/>
+              <path d="M10 6.5v4l2.5 2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <input
+              type="time"
+              id="appt-time"
+              name="appt-time"
+              aria-required="true"
+              aria-describedby="error-time"
+            />
+          </div>
+          <span class="field-msg" id="error-time" role="alert" aria-live="polite">
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <circle cx="6" cy="6" r="5"/><line x1="6" y1="4" x2="6" y2="6.5"/><circle cx="6" cy="8.5" r=".5" fill="currentColor" stroke="none"/>
+            </svg>
+            Please select a time.
+          </span>
+        </div>
+
+      </div>
+
+      <!-- Section divider -->
+      <div class="section-sep" aria-hidden="true">
+        <span>Additional Details</span>
+      </div>
+
+      <!-- Message -->
+      <div class="field" style="--field-delay: 0.52s">
+        <label for="message">Message / Notes <span style="font-weight:400;letter-spacing:0;text-transform:none;color:var(--muted);font-size:10px;">(optional)</span></label>
+        <div class="input-wrap">
+          <textarea
+            id="message"
+            name="message"
+            class="no-icon"
+            placeholder="What would you like to discuss? Share any context, questions, or goals that'll help me prepare…"
+            aria-label="Optional message or notes"
+          ></textarea>
+        </div>
+      </div>
+
+      <!-- Submit -->
+      <div class="field" style="--field-delay: 0.58s; gap: 0">
+        <button
+          type="submit"
+          class="btn-submit"
+          id="submitBtn"
+          aria-label="Submit appointment request"
+        >
+          <div class="btn-spinner" aria-hidden="true"></div>
+          <span class="btn-label">Request Appointment</span>
+          <!-- Arrow icon -->
+          <svg class="btn-arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 8h10M9 4l4 4-4 4"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Footer note -->
+      <div class="form-note" aria-hidden="true">
+        <svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <rect x="1.5" y="5.5" width="10" height="7" rx="1.5"/>
+          <path d="M4 5.5V4a2.5 2.5 0 1 1 5 0v1.5" stroke-linecap="round"/>
+        </svg>
+        Sent directly to Jay — typically replied within a few hours.
+      </div>
+
+    </form>
+
+    <!-- ── Success Screen ── -->
+    <section
+      class="success-screen"
+      id="successScreen"
+      aria-label="Appointment request submitted"
+      aria-live="polite"
+      hidden
+    >
+
+      <div class="check-ring" aria-hidden="true">
+        <svg class="check-svg" viewBox="0 0 30 30" aria-hidden="true">
+          <polyline class="check-path" points="6,16 12,22 24,9"/>
+        </svg>
+      </div>
+
+      <div class="success-badge">
+        <span class="badge-dot" aria-hidden="true"></span>
+        Request Submitted
+      </div>
+
+      <div>
+        <h2 class="success-title">You're on the calendar.</h2>
+      </div>
+
+      <p class="success-body">
+        Your appointment request has been sent to Jay at Slixk Corporation.
+        Expect a confirmation within 24 hours — usually well before that.
+      </p>
+
+      <div class="success-meta" aria-label="Submission details" id="successMeta">
+        <!-- Populated by JS -->
+      </div>
+
+    </section>
+
+  </main>
+
+  <script>
+    // ── Set min date to today ──────────────────────────
+    const dateInput = document.getElementById('appt-date');
+    const today = new Date().toISOString().split('T')[0];
+    dateInput.setAttribute('min', today);
+
+    // ── Phone formatting ──────────────────────────────
+    const phoneInput = document.getElementById('phone');
+    phoneInput.addEventListener('input', function () {
+      let v = this.value.replace(/\D/g, '');
+      if (v.length > 10) v = v.slice(0, 10);
+      if (v.length >= 7)       this.value = `(${v.slice(0,3)}) ${v.slice(3,6)}-${v.slice(6)}`;
+      else if (v.length >= 4)  this.value = `(${v.slice(0,3)}) ${v.slice(3)}`;
+      else if (v.length >= 1)  this.value = `(${v}`;
+    });
+
+    // ── Validation ────────────────────────────────────
+    function setError(fieldId, message, show) {
+      const wrap = document.getElementById('field-' + fieldId);
+      if (!wrap) return;
+      wrap.classList.toggle('has-error', show);
+      if (message) {
+        const msg = wrap.querySelector('.field-msg');
+        if (msg) {
+          const txt = msg.querySelector('span') || msg;
+          // Keep the icon, update text
+          const icon = msg.querySelector('svg');
+          msg.innerHTML = '';
+          if (icon) msg.appendChild(icon);
+          msg.append(' ' + message);
+        }
+      }
+    }
+
+    function clearErrors() {
+      document.querySelectorAll('.field.has-error').forEach(f => f.classList.remove('has-error'));
+    }
+
+    function validate(d) {
+      let valid = true;
+      if (!d.name.trim()) { setError('name', null, true); valid = false; }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)) { setError('email', null, true); valid = false; }
+      if (d.phone.replace(/\D/g,'').length < 10) { setError('phone', null, true); valid = false; }
+      if (!d.date) { setError('date', null, true); valid = false; }
+      if (!d.time) { setError('time', null, true); valid = false; }
+      return valid;
+    }
+
+    // ── Mailto builder ────────────────────────────────
+    function buildMailto(d) {
+      const subject = encodeURIComponent(`Appointment Request — ${d.name}`);
+
+      let timeLabel = d.time;
+      try {
+        const [h, m] = d.time.split(':');
+        const dt = new Date(); dt.setHours(+h, +m);
+        timeLabel = dt.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+      } catch(e) {}
+
+      let dateLabel = d.date;
+      try {
+        const [y, mo, day] = d.date.split('-');
+        const dt = new Date(+y, +mo - 1, +day);
+        dateLabel = dt.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+      } catch(e) {}
+
+      const body = encodeURIComponent([
+        `Hi Jay,`,
+        ``,
+        `A new appointment request came in through Slixk Corporation's booking form.`,
+        ``,
+        `━━━━━━━━━━━━━━━━━━━━━━━━━`,
+        `  APPOINTMENT DETAILS`,
+        `━━━━━━━━━━━━━━━━━━━━━━━━━`,
+        `Name    ${d.name}`,
+        `Email   ${d.email}`,
+        `Phone   +1 ${d.phone}`,
+        `Date    ${dateLabel}`,
+        `Time    ${timeLabel}`,
+        ``,
+        `Message`,
+        d.message.trim() || '(no message provided)',
+        `━━━━━━━━━━━━━━━━━━━━━━━━━`,
+        ``,
+        `Reply to confirm or suggest an alternate time.`,
+      ].join('\n'));
+
+      return `mailto:jayloco999@gmail.com?subject=${subject}&body=${body}`;
+    }
+
+    // ── Success meta updater ───────────────────────────
+    function renderSuccessMeta(d) {
+      let timeLabel = d.time;
+      let dateLabel = d.date;
+      try {
+        const [h, m] = d.time.split(':');
+        const dt = new Date(); dt.setHours(+h, +m);
+        timeLabel = dt.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+      } catch(e) {}
+      try {
+        const [y, mo, day] = d.date.split('-');
+        const dt = new Date(+y, +mo - 1, +day);
+        dateLabel = dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+      } catch(e) {}
+
+      const meta = document.getElementById('successMeta');
+      meta.innerHTML = `
+        <div class="success-meta-item">
+          <svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <rect x="1" y="2.5" width="11" height="9.5" rx="1.5"/>
+            <line x1="1" y1="5.5" x2="12" y2="5.5"/>
+          </svg>
+          ${dateLabel}
+        </div>
+        <div class="success-meta-item">
+          <svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <circle cx="6.5" cy="6.5" r="5.5"/>
+            <path d="M6.5 4v3l2 2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          ${timeLabel}
+        </div>
+        <div class="success-meta-item">
+          <svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <rect x="1" y="3" width="11" height="8" rx="1.5"/>
+            <path d="M1 5.5l5.5 3.5 5.5-3.5"/>
+          </svg>
+          ${d.email}
+        </div>
+      `;
+    }
+
+    // ── Form submit ───────────────────────────────────
+    const form         = document.getElementById('appointmentForm');
+    const successScreen = document.getElementById('successScreen');
+    const submitBtn    = document.getElementById('submitBtn');
+
+    form.addEventListener('submit', function(e) {
+      e.preventDefault();
+      clearErrors();
+
+      const data = {
+        name:    document.getElementById('name').value.trim(),
+        email:   document.getElementById('email').value.trim(),
+        phone:   document.getElementById('phone').value,
+        date:    document.getElementById('appt-date').value,
+        time:    document.getElementById('appt-time').value,
+        message: document.getElementById('message').value,
+      };
+
+      if (!validate(data)) {
+        // Shake first errored field
+        const firstErr = document.querySelector('.field.has-error');
+        if (firstErr) {
+          firstErr.style.animation = 'none';
+          firstErr.style.animation = '';
+          firstErr.querySelector('input, textarea') ?.focus();
+        }
+        return;
+      }
+
+      // Loading state
+      submitBtn.classList.add('loading');
+      submitBtn.disabled = true;
+
+      // Brief delay so loading state is visible, then open mailto
+      setTimeout(() => {
+        window.location.href = buildMailto(data);
+
+        setTimeout(() => {
+          // Show success
+          form.style.display = 'none';
+          successScreen.removeAttribute('hidden');
+          successScreen.classList.add('visible');
+          renderSuccessMeta(data);
+        }, 350);
+      }, 600);
+    });
+
+    // ── Clear error on user input ─────────────────────
+    document.querySelectorAll('input, textarea').forEach(el => {
+      el.addEventListener('input', () => {
+        el.closest('.field')?.classList.remove('has-error');
+      });
+    });
+  </script>
+</body>
+</html>
